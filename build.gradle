@@ -1,0 +1,38 @@
+import org.jetbrains.intellij.platform.gradle.TestFrameworkType
+
+plugins {
+    id 'java'
+    id 'org.jetbrains.intellij.platform' version '2.20.1'
+}
+
+group = 'com.speckit.jetbrains'
+version = '0.1.0'
+
+repositories {
+    mavenCentral()
+    intellijPlatform {
+        defaultRepositories()
+    }
+}
+
+dependencies {
+    intellijPlatform {
+        intellijIdea('2026.1')
+        bundledPlugin 'org.intellij.plugins.markdown'
+        testFramework TestFrameworkType.Platform.INSTANCE
+    }
+    testImplementation 'junit:junit:4.13.2'
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.release = 21
+    options.encoding = 'UTF-8'
+}
+
+intellijPlatform {
+    pluginConfiguration {
+        ideaVersion {
+            sinceBuild = '261'
+        }
+    }
+}

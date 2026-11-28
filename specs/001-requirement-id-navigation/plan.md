@@ -8,13 +8,12 @@
 
 Make `FR-###` mentions in any Markdown file of a Spec Kit feature navigable to the line of
 the same feature's `spec.md` that defines them (spec FR-001, FR-002). The approach is a
-standard IntelliJ Platform *PSI reference*: a reference contributor registered for the
-Markdown language creates a soft, poly-variant reference on each `FR-###` occurrence. On
-resolve, the reference locates the enclosing `specs/<feature>/` folder, reads that
-feature's `spec.md` definitions from a cached per-file index and returns one target per
-defining line. Undefined IDs resolve to nothing (FR-004). No third-party libraries, no
-configuration, no blocking work on the UI thread. See [research.md](research.md) for the
-decisions and rejected alternatives.
+platform `GotoDeclarationHandler`: it reads the `FR-###` ID under the caret, locates the
+enclosing `specs/<feature>/` folder, looks the ID up in a cached per-file index of that
+feature's `spec.md` definitions and returns one target per defining line. Undefined IDs
+produce no target (FR-004). No third-party libraries, no configuration, no blocking work on
+the UI thread. See [research.md](research.md) for the decisions and rejected alternatives,
+including why PSI references were not used (R3).
 
 ## Technical Context
 
@@ -51,11 +50,11 @@ mention is independent of the number of features in the project
 | Principle | Gate | Status |
 |-----------|------|--------|
 | I. Java Only | Sources, tests and build scripts contain no Kotlin; Groovy DSL for Gradle | Pass |
-| II. Platform First | Uses only PSI references, `CachedValuesManager`, PSI file APIs; zero third-party dependencies | Pass |
+| II. Platform First | Uses only `GotoDeclarationHandler`, `CachedValuesManager`, PSI file APIs; zero third-party dependencies | Pass |
 | III. Stock Spec Kit | Reads `specs/<feature>/spec.md` as generated; no marker or config required (FR-010) | Pass |
 | IV. Every IDE | Depends on `com.intellij.modules.platform` and the bundled Markdown plugin only | Pass (verified with Plugin Verifier in quickstart) |
 | V. Tested | Platform tests per behavior: resolution and missing targets (see Project Structure) | Pass (planned) |
-| VI. Responsive | Resolution runs in the platform's read action off the UI thread; per-feature cache; no project-wide scan | Pass |
+| VI. Responsive | Navigation runs in the platform's read action off the UI thread; per-feature cache; no project-wide scan | Pass |
 | VII. Traceable | Every task will cite the FR/SC it implements; scaffolding tasks cite Principles I and IX | Pass (enforced in `/speckit-tasks`) |
 | VIII. English Language | All artifacts and code in English | Pass |
 | IX. Open Source | `LICENSE` (Apache-2.0) and `README.md` (build, run, contribute) are deliverables | Pass (planned) |
@@ -94,8 +93,7 @@ src/main/java/com/speckit/jetbrains/
 ├── FeatureLocator.java                  # mention file -> feature folder -> spec.md
 ├── RequirementIds.java                  # the FR-### and definition-line patterns
 ├── RequirementDefinitions.java          # per-spec.md cached map: ID -> definition offsets
-├── RequirementReference.java            # soft poly-variant reference
-└── RequirementReferenceContributor.java # creates references on Markdown elements
+└── RequirementGotoDeclarationHandler.java # Ctrl+click / Go to Declaration entry point
 
 src/main/resources/META-INF/
 └── plugin.xml                           # depends: platform + Markdown; registers contributor
@@ -115,7 +113,7 @@ src/test/testData/
 ```
 
 **Structure Decision**: Single-module Gradle project with the standard IntelliJ plugin
-layout. Five small classes, one responsibility each; the contributor is the only
+layout. Four small classes, one responsibility each; the handler is the only
 extension-point entry. Test classes map to spec user stories and edge cases.
 
 ## Complexity Tracking

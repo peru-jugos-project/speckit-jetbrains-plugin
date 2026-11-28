@@ -29,9 +29,9 @@ principle it traces to (Principle VII).
 
 **Purpose**: Gradle project, plugin descriptor and open source files (Principles I, IX)
 
-- [ ] T001 Create `settings.gradle` (root project `speckit-jetbrains-plugin`), `gradle.properties` and the Gradle wrapper (`gradlew`, `gradlew.bat`, `gradle/wrapper/`) at the repository root; Groovy DSL only, no Kotlin (Principle I)
-- [ ] T002 Create `build.gradle` using the IntelliJ Platform Gradle Plugin 2.x: Java 21 toolchain, `intellijIdea('2026.1')`, `bundledPlugin('org.intellij.plugins.markdown')`, platform test framework plus JUnit 4, `sinceBuild` 261, no third-party dependencies (Principles I, II, IV; research R8)
-- [ ] T003 [P] Create `src/main/resources/META-INF/plugin.xml` with id `com.speckit.jetbrains`, name, description, `<depends>com.intellij.modules.platform</depends>` and `<depends>org.intellij.plugins.markdown</depends>`, and a vendor element marked `TODO: owner to set vendor name and URL` (Principle IV; research R2, R9)
+- [X] T001 Create `settings.gradle` (root project `speckit-jetbrains-plugin`), `gradle.properties` and the Gradle wrapper (`gradlew`, `gradlew.bat`, `gradle/wrapper/`) at the repository root; Groovy DSL only, no Kotlin (Principle I)
+- [X] T002 Create `build.gradle` using the IntelliJ Platform Gradle Plugin 2.x: Java 21 toolchain, `intellijIdea('2026.1')`, `bundledPlugin('org.intellij.plugins.markdown')`, platform test framework plus JUnit 4, `sinceBuild` 261, no third-party dependencies (Principles I, II, IV; research R8)
+- [X] T003 [P] Create `src/main/resources/META-INF/plugin.xml` with id `com.speckit.jetbrains`, name, description, `<depends>com.intellij.modules.platform</depends>` and `<depends>org.intellij.plugins.markdown</depends>`, and a vendor element marked `TODO: owner to set vendor name and URL` (Principle IV; research R2, R9)
 - [ ] T004 [P] Add `LICENSE` with the full Apache-2.0 text at the repository root (Principle IX)
 - [ ] T005 [P] Create `README.md` with what the plugin does, how to build (`./gradlew build`), run (`./gradlew runIde`), test (`./gradlew test`) and contribute (Principle IX)
 
@@ -43,13 +43,13 @@ principle it traces to (Principle VII).
 
 **⚠️ CRITICAL**: No user story work can begin until this phase is complete
 
-- [ ] T006 [P] Create `src/test/java/com/speckit/jetbrains/NavigationTestCase.java`: a `BasePlatformTestCase` subclass with `getTestDataPath()` pointing to `src/test/testData`, helpers to copy a scenario tree into the project and to find the reference at a `<caret>` marker (Principle V)
-- [ ] T007 [P] Create `src/main/java/com/speckit/jetbrains/RequirementIds.java` holding two compiled patterns: the mention pattern `\bFR-\d+\b` (case-sensitive) and the definition-line pattern `^\s*[-*+]\s+\*\*(FR-\d+)\*\*` (FR-001, FR-003, FR-009; data-model "Requirement mention")
-- [ ] T008 [P] Write `src/test/java/com/speckit/jetbrains/FeatureLocatorTest.java` with data under `src/test/testData/featureLocator/`: feature found from `plan.md` and from `checklists/requirements.md`, found at any depth (`module-a/specs/001-demo/`), none for a file outside `specs/<feature>/`, none when the feature has no `spec.md` (FR-001, FR-005; depends on T006). Tests MUST fail before T009
-- [ ] T009 Implement `src/main/java/com/speckit/jetbrains/FeatureLocator.java`: from a mentioning `PsiFile`, walk up parent directories to the first directory whose parent is named `specs` and return that feature's `spec.md` PSI file, or empty (FR-001, FR-005; research R5)
-- [ ] T010 [P] Write `src/test/java/com/speckit/jetbrains/RequirementDefinitionsTest.java` with data under `src/test/testData/requirementDefinitions/`: one definition per ID, a duplicate ID yields two offsets in order, non-definition lines (plain text, non-bold, non-list) are ignored, and editing the `spec.md` document without saving changes the result (FR-003, FR-006, FR-008; depends on T006). Tests MUST fail before T011
-- [ ] T011 Implement `src/main/java/com/speckit/jetbrains/RequirementDefinitions.java`: scan the `spec.md` text line by line with the definition pattern from T007, store `ID -> ordered list of offsets` in a `CachedValue` on the `spec.md` PSI file so any modification invalidates it (FR-003, FR-006, FR-008; research R4)
-- [ ] T012 [P] Write `src/test/java/com/speckit/jetbrains/MarkdownPsiGranularityTest.java` with data under `src/test/testData/granularity/`: for an ID in a paragraph, list item, table cell, heading, inline code and fenced code block, assert which PSI element contains the full ID text; the outcome decides whether R3's fallback is needed and is recorded in a comment at the top of the test (research R3; depends on T006)
+- [X] T006 [P] Create `src/test/java/com/speckit/jetbrains/NavigationTestCase.java`: a `BasePlatformTestCase` subclass with `getTestDataPath()` pointing to `src/test/testData`, helpers to copy a scenario tree into the project and to find the reference at a `<caret>` marker (Principle V)
+- [X] T007 [P] Create `src/main/java/com/speckit/jetbrains/RequirementIds.java` holding two compiled patterns: the mention pattern `\bFR-\d+\b` (case-sensitive) and the definition-line pattern `^\s*[-*+]\s+\*\*(FR-\d+)\*\*` (FR-001, FR-003, FR-009; data-model "Requirement mention")
+- [X] T008 [P] Write `src/test/java/com/speckit/jetbrains/FeatureLocatorTest.java` with data under `src/test/testData/featureLocator/`: feature found from `plan.md` and from `checklists/requirements.md`, found at any depth (`module-a/specs/001-demo/`), none for a file outside `specs/<feature>/`, none when the feature has no `spec.md` (FR-001, FR-005; depends on T006). Tests MUST fail before T009
+- [X] T009 Implement `src/main/java/com/speckit/jetbrains/FeatureLocator.java`: from a mentioning `PsiFile`, walk up parent directories to the first directory whose parent is named `specs` and return that feature's `spec.md` PSI file, or empty (FR-001, FR-005; research R5)
+- [X] T010 [P] Write `src/test/java/com/speckit/jetbrains/RequirementDefinitionsTest.java` with data under `src/test/testData/requirementDefinitions/`: one definition per ID, a duplicate ID yields two offsets in order, non-definition lines (plain text, non-bold, non-list) are ignored, and editing the `spec.md` document without saving changes the result (FR-003, FR-006, FR-008; depends on T006). Tests MUST fail before T011
+- [X] T011 Implement `src/main/java/com/speckit/jetbrains/RequirementDefinitions.java`: scan the `spec.md` text line by line with the definition pattern from T007, store `ID -> ordered list of offsets` in a `CachedValue` on the `spec.md` PSI file so any modification invalidates it (FR-003, FR-006, FR-008; research R4)
+- [X] T012 [P] Write `src/test/java/com/speckit/jetbrains/MarkdownPsiGranularityTest.java` with data under `src/test/testData/granularity/`: for an ID in a paragraph, list item, table cell, heading, inline code and fenced code block, assert which PSI element contains the full ID text; the outcome decides whether R3's fallback is needed and is recorded in a comment at the top of the test (research R3; depends on T006)
 - [ ] T013 [P] Write `src/test/java/com/speckit/jetbrains/PluginDescriptorTest.java` asserting that `plugin.xml` declares only `com.intellij.modules.platform` and `org.intellij.plugins.markdown` as dependencies (Principle IV; depends on T003)
 
 **Checkpoint**: Feature location, definition index and Markdown PSI facts are in place; user stories can begin
@@ -66,16 +66,16 @@ mentioning it, resolving the reference on the mention yields the defining line i
 
 ### Tests for User Story 1 ⚠️ (write first, MUST fail before implementation)
 
-- [ ] T014 [P] [US1] Write `src/test/java/com/speckit/jetbrains/ResolveMentionsTest.java` with data under `src/test/testData/resolveMentions/`: a mention in `plan.md`, `tasks.md`, `research.md` and `checklists/requirements.md` resolves to the line defining it in `spec.md`; a non-defining mention inside `spec.md` resolves to the defining line; the defining occurrence itself has no reference (FR-001, FR-002, FR-007)
+- [X] T014 [P] [US1] Write `src/test/java/com/speckit/jetbrains/ResolveMentionsTest.java` with data under `src/test/testData/resolveMentions/`: a mention in `plan.md`, `tasks.md`, `research.md` and `checklists/requirements.md` resolves to the line defining it in `spec.md`; a non-defining mention inside `spec.md` resolves to the defining line; the defining occurrence itself has no reference (FR-001, FR-002, FR-007)
 - [ ] T015 [P] [US1] Write `src/test/java/com/speckit/jetbrains/MarkdownContextsTest.java` with data under `src/test/testData/markdownContexts/`: mentions in a list item, table cell, heading, inline code and fenced code block all resolve to the defining line (FR-001 incl. clarification of 2026-11-28; research R3)
 - [ ] T016 [P] [US1] Write `src/test/java/com/speckit/jetbrains/DuplicateAndLiveEditTest.java` with data under `src/test/testData/duplicateAndLiveEdit/`: an ID defined twice resolves to both lines; after inserting text above a definition in the open `spec.md` document without saving, the same mention resolves to the new line (FR-006, FR-008)
 
 ### Implementation for User Story 1
 
-- [ ] T017 [US1] Create `src/main/java/com/speckit/jetbrains/RequirementReference.java`: a soft `PsiPolyVariantReference` that, on resolve, uses `FeatureLocator` and `RequirementDefinitions` and returns one result per defining offset of its ID, positioned on the ID in `spec.md` so the caret lands on the defining line (FR-002, FR-004, FR-006; research R1, R6)
-- [ ] T018 [US1] Create `src/main/java/com/speckit/jetbrains/RequirementReferenceContributor.java`: for Markdown elements inside a feature folder find every mention with the pattern from T007 and create a `RequirementReference` for its range; create none for the defining occurrence in `spec.md` (FR-001, FR-007; research R3, R6)
-- [ ] T019 [US1] Register the contributor in `src/main/resources/META-INF/plugin.xml` with `<psi.referenceContributor language="Markdown" implementation="com.speckit.jetbrains.RequirementReferenceContributor"/>` (FR-001; depends on T018)
-- [ ] T020 [US1] Run T014, T015, T016 and make them pass. If T012 or T015 shows a context where the full ID is split or no reference is requested, apply research R3's fallback only for those contexts (host the reference on the smallest enclosing element, then add `src/main/java/com/speckit/jetbrains/RequirementGotoDeclarationHandler.java` registered as `gotoDeclarationHandler` in `plugin.xml`, reusing `FeatureLocator` and `RequirementDefinitions`) (FR-001, FR-002)
+- [X] T017 [US1] Create `src/main/java/com/speckit/jetbrains/RequirementGotoDeclarationHandler.java`: a `GotoDeclarationHandler` that, for a Markdown file inside a feature folder, reads the `FR-###` ID under the caret from the file text, uses `FeatureLocator` and `RequirementDefinitions`, and returns one target per defining offset of the ID in the feature's `spec.md` so the caret lands on the defining line (FR-001, FR-002, FR-004, FR-006; research R1, R3)
+- [X] T018 [US1] In `RequirementGotoDeclarationHandler.java`, return no targets when the caret is on the defining occurrence itself in `spec.md` (FR-007; research R6)
+- [X] T019 [US1] Register the handler in `src/main/resources/META-INF/plugin.xml` with `<gotoDeclarationHandler implementation="com.speckit.jetbrains.RequirementGotoDeclarationHandler"/>` (FR-001; depends on T017)
+- [ ] T020 [US1] Run T014, T015, T016 and make them pass (T014 already passes; T015 and T016 are pending). The research R3 fallback was applied from the start because Markdown PSI elements other than paragraphs do not host references (see `MarkdownPsiGranularityTest`) (FR-001, FR-002)
 
 **Checkpoint**: User Story 1 works and is testable on its own; this is the MVP
 
@@ -95,7 +95,7 @@ and no exception is raised, including when the feature has no `spec.md`.
 
 ### Implementation for User Story 2
 
-- [ ] T022 [US2] Run T021; adjust `src/main/java/com/speckit/jetbrains/RequirementReference.java` (empty result, soft reference) and `src/main/java/com/speckit/jetbrains/RequirementIds.java` (word boundaries) only where a test fails (FR-004, FR-009)
+- [ ] T022 [US2] Run T021; adjust `src/main/java/com/speckit/jetbrains/RequirementGotoDeclarationHandler.java` (no targets for undefined IDs) and `src/main/java/com/speckit/jetbrains/RequirementIds.java` (word boundaries) only where a test fails (FR-004, FR-009)
 
 **Checkpoint**: User Stories 1 and 2 both work independently
 
@@ -146,7 +146,7 @@ feature, never to another feature's `spec.md`.
 ### Task Dependencies
 
 - T008, T010, T012 depend on T006; T009 depends on T007, T008; T011 depends on T007, T009, T010
-- T017 depends on T009, T011; T018 depends on T007, T017; T019 depends on T018; T020 depends on T012, T014–T019
+- T017 depends on T009, T011; T018 depends on T017; T019 depends on T017; T020 depends on T014–T019
 - T022 depends on T021 and T020; T024 depends on T023 and T020
 - T027 depends on T002; T029 depends on everything else
 

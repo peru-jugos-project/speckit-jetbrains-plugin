@@ -43,7 +43,7 @@ An occurrence of `FR-` followed by digits inside Markdown text of a feature docu
 
 Rules: word-bounded match, so `FR-1` inside `AFR-12` or `FR-0012x` is not a mention of a
 different ID; `SC-###`, `T###` and lowercase forms never match (FR-009). A mention that is
-a defining occurrence in `spec.md` produces no reference (FR-007).
+a defining occurrence in `spec.md` has no target (FR-007).
 
 ## Resolution result
 

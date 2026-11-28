@@ -1,0 +1,14 @@
+<idea-plugin>
+    <id>com.speckit.jetbrains</id>
+    <name>Spec Kit Navigation</name>
+    <!-- TODO: the project owner sets the vendor name and URL before any publication. -->
+    <vendor>TODO</vendor>
+    <description>Makes requirement IDs such as FR-001 navigable across Spec Kit artifacts: Ctrl+click an ID in any Markdown file of a feature to jump to its definition in the feature's spec.md.</description>
+
+    <depends>com.intellij.modules.platform</depends>
+    <depends>org.intellij.plugins.markdown</depends>
+
+    <extensions defaultExtensionNs="com.intellij">
+        <gotoDeclarationHandler implementation="com.speckit.jetbrains.RequirementGotoDeclarationHandler"/>
+    </extensions>
+</idea-plugin>

@@ -22,8 +22,7 @@ In the sandbox IDE open a folder containing a Spec Kit feature (for example this
 repository's own `specs/001-requirement-id-navigation/`):
 
 1. Open `plan.md`, Ctrl+click an `FR-00X` mention: `spec.md` opens on the line defining it.
-2. Type a mention of an undefined ID such as `FR-099`: Ctrl+hover shows no link, Ctrl+click
-   does nothing.
+2. Type a mention of an undefined ID such as `FR-099`: Ctrl+click does nothing.
 3. Edit `spec.md` without saving, moving a requirement: navigation follows the new line.
 
 ## 3. Check compatibility with other IDEs

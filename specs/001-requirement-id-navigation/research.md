@@ -6,15 +6,17 @@ design decisions with a documented fallback, confirmed by the first test written
 
 ## R1. Navigation mechanism
 
-- **Decision**: A PSI reference (`PsiPolyVariantReference`) created by a
-  `PsiReferenceContributor` registered for the Markdown language.
-- **Rationale**: This is the platform's native mechanism: Ctrl+click, Go to Declaration,
-  Ctrl+hover highlighting and Find Usages all work from one object, and it is directly
-  testable with `BasePlatformTestCase` (`getReferenceAtCaretPosition`, `resolve`).
-  Poly-variant resolution gives the multiple-definition behavior of spec FR-006 for free.
-- **Alternatives considered**: `GotoDeclarationHandler` only (works from text at the caret
-  and ignores PSI granularity, but gives no hover underline, no Find Usages and weaker
-  testing); kept as the fallback in R3.
+- **Decision**: A `GotoDeclarationHandler` that reads the `FR-###` ID under the caret from the
+  Markdown file text and returns the defining positions in the feature's `spec.md`.
+- **Rationale**: Ctrl+click and Go to Declaration both run the registered handlers. It does not
+  depend on how the Markdown plugin splits its PSI (see R3), so it behaves identically in
+  paragraphs, lists, tables, headings and code. It is testable with `BasePlatformTestCase`
+  through `GotoDeclarationAction.findAllTargetElements`.
+- **Alternatives considered**: A `PsiReferenceContributor` was the first choice and was
+  implemented and rejected (see R3): the platform only asks elements that host references, and
+  in the Markdown plugin that is `MarkdownParagraph` alone. Symbol references share that host
+  limit. A reference would have given Find Usages and Ctrl+hover underlining; those are not
+  requirements of this feature.
 
 ## R2. Dependency on the Markdown plugin
 
@@ -27,22 +29,19 @@ design decisions with a documented fallback, confirmed by the first test written
 - **Alternatives considered**: Registering for all languages / plain text (would also fire
   in non-Markdown files and miss Markdown-specific PSI); rejected.
 
-## R3. Granularity of Markdown PSI (Verify early)
+## R3. Granularity of Markdown PSI (verified)
 
-- **Decision**: Contribute references on Markdown leaf text elements and match the pattern
-  `FR-\d+` (word-bounded) inside each element's text; fenced code content and inline code
-  are covered too (spec clarification: IDs are navigable anywhere).
-- **Rationale**: Reference lookup walks from the leaf at the caret up through its parents,
-  so any element whose text contains the full ID can host the reference.
-- **Risk / fallback**: The Markdown lexer may split an ID across tokens, and some
-  constructs (table cells, headings) may not request references from the registry. If
-  `MarkdownContextsTest` shows a context that fails, host the reference one level up (the
-  smallest composite element containing the full ID), and for any context still failing add
-  a `GotoDeclarationHandler` that reads the ID around the caret offset and reuses the same
-  resolution code (R4, R5). Both fallbacks reuse `RequirementDefinitions` unchanged.
-- **Note**: Compiled leftovers under the ignored `build/` directory hint that an earlier
-  attempt needed table-cell special handling. They are not tracked and are not used as a
-  source; they only raise the priority of testing tables and headings first.
+- **Finding**: `MarkdownPsiGranularityTest` shows the full ID always lies inside one PSI leaf, in
+  paragraphs, list items, table cells, headings, inline code and fenced code. However, calling
+  `getReferences()` on those elements returned nothing with a registered contributor, and
+  `javap` shows only `MarkdownParagraph` implements `PsiExternalReferenceHost`; table cells,
+  header content and code fence content do not.
+- **Decision**: Use the handler of R1 as the single mechanism instead of references. The handler
+  reuses `FeatureLocator` and `RequirementDefinitions` (R4, R5).
+- **Note**: Compiled leftovers under the ignored `build/` directory from an earlier attempt also
+  contained a table-cell goto handler; they are not tracked and were not used as a source.
+- **Limit**: A fenced block whose info string injects another language (for example `java`) is
+  edited through an injected file; the handler does not look through injections yet.
 
 ## R4. Reading definitions from spec.md
 
@@ -71,19 +70,16 @@ design decisions with a documented fallback, confirmed by the first test written
 
 ## R6. Missing targets and the defining occurrence
 
-- **Decision**: The reference is *soft* (never reported as an error) and resolves to an
-  empty result when the ID is undefined or the feature has no `spec.md` (spec FR-004). A
-  mention that is itself a defining occurrence in `spec.md` creates no reference (spec
-  FR-007).
-- **Rationale**: The platform does not underline unresolved references on Ctrl+hover, so the
-  ID simply is not navigable. Creating the reference lazily keeps it cheap: the spec file
-  is only read on resolve.
+- **Decision**: The handler returns no targets, and raises no error, when the ID is undefined or
+  the feature has no `spec.md` (spec FR-004). A caret on the defining occurrence of an ID in
+  `spec.md` has no target (spec FR-007).
+- **Rationale**: With no target the IDE simply does not navigate. The `spec.md` is only read when
+  the user navigates, so nothing is paid while browsing.
 
 ## R7. Threading and scalability
 
-- **Decision**: No custom threads. Reference resolution runs inside the platform's read
-  action (background highlighting and navigation); the parse is bounded by one file and
-  cached.
+- **Decision**: No custom threads. The handler runs inside the platform's read action during
+  navigation; the parse is bounded by one file and cached.
 - **Rationale**: Satisfies Principle VI and spec SC-004. Cost per mention does not depend
   on the number of features, because only the enclosing feature's `spec.md` is read.
 
