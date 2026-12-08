@@ -1,13 +1,3 @@
-<!--
-Sync Impact Report
-- Version change: (unfilled template) → 1.0.0
-- Modified principles: none renamed (initial ratification; all principles newly defined)
-- Added sections: Core Principles I–IX, Technology & Platform Constraints,
-  Development Workflow & Quality Gates, Governance
-- Removed sections: none
-- Follow-up TODOs: none
--->
-
 # Spec Kit JetBrains Plugin Constitution
 
 ## Core Principles
