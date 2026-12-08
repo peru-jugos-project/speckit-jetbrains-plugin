@@ -56,6 +56,15 @@ public abstract class NavigationTestCase extends BasePlatformTestCase {
         return targets == null ? List.of() : List.of(targets);
     }
 
+    /** Like {@link #targetsOn} for the {@code mention} found inside the first {@code context} text. */
+    protected List<PsiElement> targetsInContext(String path, String context, String mention) {
+        PsiFile file = open(path);
+        int offset = offsetOf(file, context, 0) + context.indexOf(mention) + mention.length() / 2;
+        myFixture.getEditor().getCaretModel().moveToOffset(offset);
+        PsiElement[] targets = GotoDeclarationAction.findAllTargetElements(getProject(), myFixture.getEditor(), offset);
+        return targets == null ? List.of() : List.of(targets);
+    }
+
     protected List<PsiElement> targetsOn(String path, String mention) {
         return targetsOn(path, mention, 0);
     }

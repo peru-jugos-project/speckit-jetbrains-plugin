@@ -40,8 +40,9 @@ design decisions with a documented fallback, confirmed by the first test written
   reuses `FeatureLocator` and `RequirementDefinitions` (R4, R5).
 - **Note**: Compiled leftovers under the ignored `build/` directory from an earlier attempt also
   contained a table-cell goto handler; they are not tracked and were not used as a source.
-- **Limit**: A fenced block whose info string injects another language (for example `java`) is
-  edited through an injected file; the handler does not look through injections yet.
+- **Injected code blocks**: A fenced block whose info string injects another language (for
+  example `xml`) is also navigable: `InjectedCodeFenceTest` passes through both the host editor
+  and the injected editor with no extra handling.
 
 ## R4. Reading definitions from spec.md
 

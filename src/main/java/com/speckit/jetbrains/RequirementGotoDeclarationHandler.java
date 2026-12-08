@@ -38,7 +38,7 @@ public final class RequirementGotoDeclarationHandler implements GotoDeclarationH
             return null;
         }
         List<Integer> definitions = RequirementDefinitions.of(spec).get(id);
-        if (definitions == null || isDefiningOccurrence(file, spec, definitions, offset)) {
+        if (definitions == null || isDefiningOccurrence(file, spec, definitions, id.length(), offset)) {
             return null;
         }
         return definitions.stream()
@@ -75,15 +75,11 @@ public final class RequirementGotoDeclarationHandler implements GotoDeclarationH
     }
 
     /** The ID on its defining line is the destination itself, so there is nowhere to navigate. */
-    private static boolean isDefiningOccurrence(PsiFile file, PsiFile spec, List<Integer> definitions, int offset) {
+    private static boolean isDefiningOccurrence(PsiFile file, PsiFile spec, List<Integer> definitions,
+                                                int idLength, int offset) {
         if (!file.getOriginalFile().equals(spec.getOriginalFile())) {
             return false;
         }
-        return definitions.stream().anyMatch(start -> start <= offset && offset < start + idLength(spec, start));
-    }
-
-    private static int idLength(PsiFile spec, int start) {
-        Matcher matcher = RequirementIds.MENTION.matcher(spec.getText().substring(start));
-        return matcher.lookingAt() ? matcher.end() : 0;
+        return definitions.stream().anyMatch(start -> start <= offset && offset < start + idLength);
     }
 }

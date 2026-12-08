@@ -32,8 +32,8 @@ principle it traces to (Principle VII).
 - [X] T001 Create `settings.gradle` (root project `speckit-jetbrains-plugin`), `gradle.properties` and the Gradle wrapper (`gradlew`, `gradlew.bat`, `gradle/wrapper/`) at the repository root; Groovy DSL only, no Kotlin (Principle I)
 - [X] T002 Create `build.gradle` using the IntelliJ Platform Gradle Plugin 2.x: Java 21 toolchain, `intellijIdea('2026.1')`, `bundledPlugin('org.intellij.plugins.markdown')`, platform test framework plus JUnit 4, `sinceBuild` 261, no third-party dependencies (Principles I, II, IV; research R8)
 - [X] T003 [P] Create `src/main/resources/META-INF/plugin.xml` with id `com.speckit.jetbrains`, name, description, `<depends>com.intellij.modules.platform</depends>` and `<depends>org.intellij.plugins.markdown</depends>`, and a vendor element marked `TODO: owner to set vendor name and URL` (Principle IV; research R2, R9)
-- [ ] T004 [P] Add `LICENSE` with the full Apache-2.0 text at the repository root (Principle IX)
-- [ ] T005 [P] Create `README.md` with what the plugin does, how to build (`./gradlew build`), run (`./gradlew runIde`), test (`./gradlew test`) and contribute (Principle IX)
+- [X] T004 [P] Add `LICENSE` with the full Apache-2.0 text at the repository root (Principle IX)
+- [X] T005 [P] Create `README.md` with what the plugin does, how to build (`./gradlew build`), run (`./gradlew runIde`), test (`./gradlew test`) and contribute (Principle IX)
 
 ---
 
@@ -50,7 +50,7 @@ principle it traces to (Principle VII).
 - [X] T010 [P] Write `src/test/java/com/speckit/jetbrains/RequirementDefinitionsTest.java` with data under `src/test/testData/requirementDefinitions/`: one definition per ID, a duplicate ID yields two offsets in order, non-definition lines (plain text, non-bold, non-list) are ignored, and editing the `spec.md` document without saving changes the result (FR-003, FR-006, FR-008; depends on T006). Tests MUST fail before T011
 - [X] T011 Implement `src/main/java/com/speckit/jetbrains/RequirementDefinitions.java`: scan the `spec.md` text line by line with the definition pattern from T007, store `ID -> ordered list of offsets` in a `CachedValue` on the `spec.md` PSI file so any modification invalidates it (FR-003, FR-006, FR-008; research R4)
 - [X] T012 [P] Write `src/test/java/com/speckit/jetbrains/MarkdownPsiGranularityTest.java` with data under `src/test/testData/granularity/`: for an ID in a paragraph, list item, table cell, heading, inline code and fenced code block, assert which PSI element contains the full ID text; the outcome decides whether R3's fallback is needed and is recorded in a comment at the top of the test (research R3; depends on T006)
-- [ ] T013 [P] Write `src/test/java/com/speckit/jetbrains/PluginDescriptorTest.java` asserting that `plugin.xml` declares only `com.intellij.modules.platform` and `org.intellij.plugins.markdown` as dependencies (Principle IV; depends on T003)
+- [X] T013 [P] Write `src/test/java/com/speckit/jetbrains/PluginDescriptorTest.java` asserting that `plugin.xml` declares only `com.intellij.modules.platform` and `org.intellij.plugins.markdown` as dependencies (Principle IV; depends on T003)
 
 **Checkpoint**: Feature location, definition index and Markdown PSI facts are in place; user stories can begin
 
@@ -67,15 +67,15 @@ mentioning it, resolving the reference on the mention yields the defining line i
 ### Tests for User Story 1 ⚠️ (write first, MUST fail before implementation)
 
 - [X] T014 [P] [US1] Write `src/test/java/com/speckit/jetbrains/ResolveMentionsTest.java` with data under `src/test/testData/resolveMentions/`: a mention in `plan.md`, `tasks.md`, `research.md` and `checklists/requirements.md` resolves to the line defining it in `spec.md`; a non-defining mention inside `spec.md` resolves to the defining line; the defining occurrence itself has no reference (FR-001, FR-002, FR-007)
-- [ ] T015 [P] [US1] Write `src/test/java/com/speckit/jetbrains/MarkdownContextsTest.java` with data under `src/test/testData/markdownContexts/`: mentions in a list item, table cell, heading, inline code and fenced code block all resolve to the defining line (FR-001 incl. clarification of 2026-11-28; research R3)
-- [ ] T016 [P] [US1] Write `src/test/java/com/speckit/jetbrains/DuplicateAndLiveEditTest.java` with data under `src/test/testData/duplicateAndLiveEdit/`: an ID defined twice resolves to both lines; after inserting text above a definition in the open `spec.md` document without saving, the same mention resolves to the new line (FR-006, FR-008)
+- [X] T015 [P] [US1] Write `src/test/java/com/speckit/jetbrains/MarkdownContextsTest.java` with data under `src/test/testData/markdownContexts/`: mentions in a list item, table cell, heading, inline code and fenced code block all resolve to the defining line (FR-001 incl. clarification of 2026-11-28; research R3)
+- [X] T016 [P] [US1] Write `src/test/java/com/speckit/jetbrains/DuplicateAndLiveEditTest.java` with data under `src/test/testData/duplicateAndLiveEdit/`: an ID defined twice resolves to both lines; after inserting text above a definition in the open `spec.md` document without saving, the same mention resolves to the new line (FR-006, FR-008)
 
 ### Implementation for User Story 1
 
 - [X] T017 [US1] Create `src/main/java/com/speckit/jetbrains/RequirementGotoDeclarationHandler.java`: a `GotoDeclarationHandler` that, for a Markdown file inside a feature folder, reads the `FR-###` ID under the caret from the file text, uses `FeatureLocator` and `RequirementDefinitions`, and returns one target per defining offset of the ID in the feature's `spec.md` so the caret lands on the defining line (FR-001, FR-002, FR-004, FR-006; research R1, R3)
 - [X] T018 [US1] In `RequirementGotoDeclarationHandler.java`, return no targets when the caret is on the defining occurrence itself in `spec.md` (FR-007; research R6)
 - [X] T019 [US1] Register the handler in `src/main/resources/META-INF/plugin.xml` with `<gotoDeclarationHandler implementation="com.speckit.jetbrains.RequirementGotoDeclarationHandler"/>` (FR-001; depends on T017)
-- [ ] T020 [US1] Run T014, T015, T016 and make them pass (T014 already passes; T015 and T016 are pending). The research R3 fallback was applied from the start because Markdown PSI elements other than paragraphs do not host references (see `MarkdownPsiGranularityTest`) (FR-001, FR-002)
+- [X] T020 [US1] Run T014, T015, T016 and make them pass (all three pass). The research R3 fallback was applied from the start because Markdown PSI elements other than paragraphs do not host references (see `MarkdownPsiGranularityTest`) (FR-001, FR-002)
 
 **Checkpoint**: User Story 1 works and is testable on its own; this is the MVP
 
@@ -91,11 +91,11 @@ and no exception is raised, including when the feature has no `spec.md`.
 
 ### Tests for User Story 2 ⚠️
 
-- [ ] T021 [P] [US2] Write `src/test/java/com/speckit/jetbrains/NonNavigableMentionsTest.java` with data under `src/test/testData/nonNavigable/`: undefined `FR-099` resolves to nothing; a feature with no `spec.md` resolves to nothing without error; `SC-001`, `T001`, lowercase `fr-001`, `AFR-001` and `FR-0012x` are not mentions; a Markdown file outside any `specs/<feature>/` folder has no references (FR-004, FR-009; data-model "Requirement mention")
+- [X] T021 [P] [US2] Write `src/test/java/com/speckit/jetbrains/NonNavigableMentionsTest.java` with data under `src/test/testData/nonNavigable/`: undefined `FR-099` resolves to nothing; a feature with no `spec.md` resolves to nothing without error; `SC-001`, `T001`, lowercase `fr-001`, `AFR-001` and `FR-0012x` are not mentions; a Markdown file outside any `specs/<feature>/` folder has no references (FR-004, FR-009; data-model "Requirement mention")
 
 ### Implementation for User Story 2
 
-- [ ] T022 [US2] Run T021; adjust `src/main/java/com/speckit/jetbrains/RequirementGotoDeclarationHandler.java` (no targets for undefined IDs) and `src/main/java/com/speckit/jetbrains/RequirementIds.java` (word boundaries) only where a test fails (FR-004, FR-009)
+- [X] T022 [US2] Run T021; adjust `src/main/java/com/speckit/jetbrains/RequirementGotoDeclarationHandler.java` (no targets for undefined IDs) and `src/main/java/com/speckit/jetbrains/RequirementIds.java` (word boundaries) only where a test fails (FR-004, FR-009)
 
 **Checkpoint**: User Stories 1 and 2 both work independently
 
@@ -111,11 +111,11 @@ feature, never to another feature's `spec.md`.
 
 ### Tests for User Story 3 ⚠️
 
-- [ ] T023 [P] [US3] Write `src/test/java/com/speckit/jetbrains/FeatureScopingTest.java` with data under `src/test/testData/featureScoping/`: `FR-001` in `002-b/plan.md` resolves to `002-b/spec.md` even when `001-a/spec.md` also defines it; `FR-005` defined only in `001-a` resolves to nothing from `002-b`; features in two modules (`module-a/specs/…`, `module-b/specs/…`) resolve independently (FR-001, FR-005; spec clarification of 2026-11-28)
+- [X] T023 [P] [US3] Write `src/test/java/com/speckit/jetbrains/FeatureScopingTest.java` with data under `src/test/testData/featureScoping/`: `FR-001` in `002-b/plan.md` resolves to `002-b/spec.md` even when `001-a/spec.md` also defines it; `FR-005` defined only in `001-a` resolves to nothing from `002-b`; features in two modules (`module-a/specs/…`, `module-b/specs/…`) resolve independently (FR-001, FR-005; spec clarification of 2026-11-28)
 
 ### Implementation for User Story 3
 
-- [ ] T024 [US3] Run T023; fix `src/main/java/com/speckit/jetbrains/FeatureLocator.java` only where a test fails (FR-005)
+- [X] T024 [US3] Run T023; fix `src/main/java/com/speckit/jetbrains/FeatureLocator.java` only where a test fails (FR-005)
 
 **Checkpoint**: All user stories are independently functional
 
@@ -125,11 +125,11 @@ feature, never to another feature's `spec.md`.
 
 **Purpose**: Non-functional goals, compatibility and documentation
 
-- [ ] T025 [P] Write `src/test/java/com/speckit/jetbrains/ScaleTest.java`: generate a project with 50 features of 100 requirements each, resolve mentions in several features, assert each resolve completes in under 1 second and that the time does not grow with the number of features (SC-004; Principle VI)
-- [ ] T026 [P] Write `src/test/java/com/speckit/jetbrains/StockSpecKitArtifactsTest.java` using unmodified copies of Spec Kit generated files (this repository's `specs/001-requirement-id-navigation/` documents) as test data and assert navigation works with no changes to them (FR-010, SC-005; Principle III)
-- [ ] T027 Configure `pluginVerification` in `build.gradle` (recommended IDEs) and run `./gradlew verifyPlugin`, fixing any compatibility problem reported (Principle IV; quickstart step 3)
-- [ ] T028 [P] Update `README.md` with the recognized mention and definition formats, the supported behavior from `contracts/reference-contract.md`, and the out-of-scope list (SC-###, task IDs, research references, cross-feature navigation) (Principle IX, FR-009)
-- [ ] T029 Run the full quickstart validation: `./gradlew test`, `./gradlew runIde` manual checks, `./gradlew verifyPlugin` (quickstart.md; SC-001 to SC-005)
+- [X] T025 [P] Write `src/test/java/com/speckit/jetbrains/ScaleTest.java`: generate a project with 50 features of 100 requirements each, resolve mentions in several features, assert each resolve completes in under 1 second and that the time does not grow with the number of features (SC-004; Principle VI)
+- [X] T026 [P] Write `src/test/java/com/speckit/jetbrains/StockSpecKitArtifactsTest.java` using unmodified copies of Spec Kit generated files (this repository's `specs/001-requirement-id-navigation/` documents) as test data and assert navigation works with no changes to them (FR-010, SC-005; Principle III)
+- [X] T027 Configure `pluginVerification` in `build.gradle` (recommended IDEs) and run `./gradlew verifyPlugin`, fixing any compatibility problem reported (Principle IV; quickstart step 3)
+- [X] T028 [P] Update `README.md` with the recognized mention and definition formats, the supported behavior from `contracts/reference-contract.md`, and the out-of-scope list (SC-###, task IDs, research references, cross-feature navigation) (Principle IX, FR-009)
+- [X] T029 Run the full quickstart validation: `./gradlew test`, `./gradlew runIde` manual checks, `./gradlew verifyPlugin` (quickstart.md; SC-001 to SC-005)
 
 ---
 
@@ -198,5 +198,5 @@ Task: "DuplicateAndLiveEditTest in src/test/java/com/speckit/jetbrains/Duplicate
 
 ## Phase 7: Convergence
 
-- [ ] T030 Make `src/main/java/com/speckit/jetbrains/RequirementGotoDeclarationHandler.java` navigate from fenced code blocks that inject another language (for example `java`): when the source file is an injected fragment, resolve the top-level Markdown file with `InjectedLanguageManager` and map the offset to the host file before locating the ID, and add `src/test/java/com/speckit/jetbrains/InjectedCodeFenceTest.java` with data under `src/test/testData/injectedCodeFence/` per FR-001 (partial)
-- [ ] T031 Remove the whole-file `substring` copy in `idLength` of `src/main/java/com/speckit/jetbrains/RequirementGotoDeclarationHandler.java` by using the length of the matched ID, keeping `ResolveMentionsTest` green, per Constitution VI (partial)
+- [X] T030 Make `src/main/java/com/speckit/jetbrains/RequirementGotoDeclarationHandler.java` navigate from fenced code blocks that inject another language (for example `java`): when the source file is an injected fragment, resolve the top-level Markdown file with `InjectedLanguageManager` and map the offset to the host file before locating the ID, and add `src/test/java/com/speckit/jetbrains/InjectedCodeFenceTest.java` with data under `src/test/testData/injectedCodeFence/` per FR-001 (partial). Outcome: both new tests (host editor and injected editor) pass without a handler change, because the platform maps the injected editor to the host file; the gap found by inspection did not exist
+- [X] T031 Remove the whole-file `substring` copy in `idLength` of `src/main/java/com/speckit/jetbrains/RequirementGotoDeclarationHandler.java` by using the length of the matched ID, keeping `ResolveMentionsTest` green, per Constitution VI (partial)
