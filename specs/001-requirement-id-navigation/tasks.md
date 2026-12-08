@@ -193,3 +193,10 @@ Task: "DuplicateAndLiveEditTest in src/test/java/com/speckit/jetbrains/Duplicate
 - Commit after each task or logical group, citing the task or requirement (Principle VII)
 - The `plugin.xml` vendor name and URL are intentionally left for the project owner
 - Scope exclusions (SC-###, task IDs, research references, cross-feature navigation) have no tasks by design
+
+---
+
+## Phase 7: Convergence
+
+- [ ] T030 Make `src/main/java/com/speckit/jetbrains/RequirementGotoDeclarationHandler.java` navigate from fenced code blocks that inject another language (for example `java`): when the source file is an injected fragment, resolve the top-level Markdown file with `InjectedLanguageManager` and map the offset to the host file before locating the ID, and add `src/test/java/com/speckit/jetbrains/InjectedCodeFenceTest.java` with data under `src/test/testData/injectedCodeFence/` per FR-001 (partial)
+- [ ] T031 Remove the whole-file `substring` copy in `idLength` of `src/main/java/com/speckit/jetbrains/RequirementGotoDeclarationHandler.java` by using the length of the matched ID, keeping `ResolveMentionsTest` green, per Constitution VI (partial)
