@@ -63,8 +63,23 @@ Contributions are welcome. The project follows its
 - Code, comments, commits and specification artifacts are written in English.
 - Each change traces to a requirement or task in `specs/<feature>/`; cite it in the commit.
 
-The work is organized with Spec Kit: see `specs/001-requirement-id-navigation/` for the
+The work is organized with Spec Kit: each folder under `specs/` (for example
+`specs/001-requirement-id-navigation/` and `specs/002-identifier-kinds/`) holds a feature's
 specification, plan and task list.
+
+### Adding an identifier kind
+
+Navigation is driven by identifier kinds. A kind is an `IdentifierKind` with:
+
+- the name of the feature file that holds its definitions, such as `spec.md` or `tasks.md`;
+- a mention pattern, case-sensitive and word-bounded, with a prefix no other kind uses;
+- a definition pattern that matches one defining line, with the ID in group 1.
+
+To support a new kind, add it to `IdentifierKinds.all()`. The Go to Declaration handler, the
+feature lookup and the definitions cache work the same for every kind, so nothing else changes.
+Cover it with platform tests for resolution, undefined IDs and a feature without its defining
+file; `IdentifierKindsTest` shows how. The full rules are in
+[`specs/002-identifier-kinds/contracts/identifier-kind-contract.md`](specs/002-identifier-kinds/contracts/identifier-kind-contract.md).
 
 ## License
 
