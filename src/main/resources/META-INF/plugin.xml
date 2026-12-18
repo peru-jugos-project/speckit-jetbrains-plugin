@@ -9,6 +9,6 @@
     <depends>org.intellij.plugins.markdown</depends>
 
     <extensions defaultExtensionNs="com.intellij">
-        <gotoDeclarationHandler implementation="com.speckit.jetbrains.RequirementGotoDeclarationHandler"/>
+        <gotoDeclarationHandler implementation="com.speckit.jetbrains.IdentifierGotoDeclarationHandler"/>
     </extensions>
 </idea-plugin>
