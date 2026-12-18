@@ -1,0 +1,47 @@
+# Quickstart: Validate Identifier Kinds
+
+## Prerequisites
+
+JDK 21; run from the repository root.
+
+## 1. No regression (spec SC-001, SC-004)
+
+```bash
+git diff --stat --diff-filter=MD main -- src/test
+./gradlew test
+```
+
+Expected: the diff is empty (no existing test file modified or deleted); every test passes,
+including `ScaleTest`.
+
+## 2. Second kind (spec SC-002, SC-003)
+
+```bash
+./gradlew test --tests '*IdentifierKindsTest'
+```
+
+Expected: the test-only task kind resolves to `tasks.md` of the same feature; undefined IDs, a
+feature without `tasks.md` and a folder without `spec.md` give no target; `FR-###` in the same
+documents still resolves to `spec.md`.
+
+## 3. Handler has no kind-specific logic (spec FR-003)
+
+```bash
+grep -nE 'FR-|spec\.md' src/main/java/com/speckit/jetbrains/RequirementGotoDeclarationHandler.java
+```
+
+Expected: no output.
+
+## 4. Manual check in a sandbox IDE (spec FR-001)
+
+```bash
+./gradlew runIde
+```
+
+Open this repository, then `specs/001-requirement-id-navigation/tasks.md`, and Ctrl+click an
+`FR-###` ID: it opens the defining line in that feature's `spec.md`, as before.
+
+## 5. Contributor documentation (spec FR-009, SC-005)
+
+The README's contributing section explains how to add a kind and which tests it needs, pointing
+to [contracts/identifier-kind-contract.md](contracts/identifier-kind-contract.md).
