@@ -9,8 +9,8 @@ description: "Task list for Identifier Kinds for Navigation"
 
 **Prerequisites**: plan.md, spec.md, research.md, data-model.md, contracts/identifier-kind-contract.md
 
-**Tests**: Included. User Story 1 is verified by the existing suite, which MUST stay unmodified
-(SC-001). User Story 2 adds platform tests with test-only kinds, covering resolution and
+**Tests**: Included. User Story 1 is verified by the existing suite, which MUST stay unmodified except for references
+to renamed classes (SC-001). User Story 2 adds platform tests with test-only kinds, covering resolution and
 missing targets (constitution Principle V).
 
 **Organization**: Tasks are grouped by user story. Each task cites the requirement (FR/SC) or
@@ -111,3 +111,9 @@ After T006:  T008 → T012 (IdentifierKindsTest)  |  T013 (README)
 1. Phase 1 and US1: a pure refactoring, verified by the unchanged suite; it can ship alone.
 2. US2: proves the abstraction with a test-only kind; nothing user-visible ships.
 3. US3: documents the extension point, closing issue #7's acceptance criteria.
+
+---
+
+## Phase 6: Review Fixes
+
+- [X] T016 In src/main/java/com/speckit/jetbrains/IdentifierDefinitions.java cache each kind's definitions under its own `Key`, created once per kind, with `CachedValuesManager.getManager(project).getCachedValue(file, key, provider, false)`, so a cached value never changes after it is built; update research R4 accordingly and run `./gradlew test` (FR-006; research R4)

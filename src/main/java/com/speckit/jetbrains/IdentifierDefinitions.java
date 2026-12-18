@@ -1,6 +1,8 @@
 package com.speckit.jetbrains;
 
+import com.intellij.openapi.util.Key;
 import com.intellij.psi.PsiFile;
+import com.intellij.psi.util.CachedValue;
 import com.intellij.psi.util.CachedValueProvider;
 import com.intellij.psi.util.CachedValuesManager;
 import org.jetbrains.annotations.NotNull;
@@ -20,6 +22,13 @@ import java.util.regex.Pattern;
  */
 final class IdentifierDefinitions {
 
+    /**
+     * One cache key per kind, so each cached value is final once built: the platform may rebuild
+     * a cached value and expect an equal result.
+     */
+    private static final Map<IdentifierKind, Key<CachedValue<Map<String, List<Integer>>>>> KEYS =
+            new ConcurrentHashMap<>();
+
     private IdentifierDefinitions() {
     }
 
@@ -29,9 +38,10 @@ final class IdentifierDefinitions {
     }
 
     static @NotNull Map<String, List<Integer>> of(@NotNull PsiFile file, @NotNull IdentifierKind kind) {
-        Map<IdentifierKind, Map<String, List<Integer>>> byKind = CachedValuesManager.getCachedValue(file, () ->
-                CachedValueProvider.Result.create(new ConcurrentHashMap<>(), file));
-        return byKind.computeIfAbsent(kind, k -> parse(file.getText(), k.definition()));
+        Key<CachedValue<Map<String, List<Integer>>>> key = KEYS.computeIfAbsent(kind,
+                k -> Key.create("IdentifierDefinitions " + k.mention().pattern()));
+        return CachedValuesManager.getManager(file.getProject()).getCachedValue(file, key,
+                () -> CachedValueProvider.Result.create(parse(file.getText(), kind.definition()), file), false);
     }
 
     private static Map<String, List<Integer>> parse(CharSequence text, Pattern definition) {
