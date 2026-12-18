@@ -29,7 +29,8 @@ feature.
 today, it is a regression and has no value on its own.
 
 **Independent Test**: Run the existing navigation test suite of feature
-`001-requirement-id-navigation` without modifying it, and verify that every test passes.
+`001-requirement-id-navigation`, changing at most the names of renamed classes, and verify that
+every test passes.
 
 **Acceptance Scenarios**:
 
@@ -160,7 +161,8 @@ describes, where kinds are registered, and which tests a new kind is expected to
 
 ### Measurable Outcomes
 
-- **SC-001**: 100% of the existing navigation tests pass without modification.
+- **SC-001**: 100% of the existing navigation tests pass with no change to their assertions or
+  test data; only references to renamed classes may change.
 - **SC-002**: A second kind, defined in a document other than `spec.md`, becomes navigable by
   registering its description, with zero changes to the shared navigation step.
 - **SC-003**: In 100% of the test scenarios for the second kind, defined IDs land on the

@@ -36,7 +36,7 @@ no third-party libraries
 **Performance Goals**: Navigation under 1 second with 50 features of 100 requirements each
 (spec SC-004); one line scan per registered kind per navigation
 
-**Constraints**: No user-visible change; existing tests unmodified; no configuration; no public
+**Constraints**: No user-visible change; existing tests change only in renamed class references; no configuration; no public
 extension point
 
 **Scale/Scope**: The navigation classes of feature 001, a new test class with its test data, and
@@ -86,11 +86,14 @@ src/main/java/com/speckit/jetbrains/
 ├── IdentifierKinds.java                     # new: registry; requirement kind (replaces RequirementIds)
 ├── RequirementIds.java                      # removed
 ├── FeatureLocator.java                      # findDefiningFile(document, fileName); findSpec delegates
-├── RequirementDefinitions.java              # of(file, kind), cached per file and kind; of(spec) delegates
-└── RequirementGotoDeclarationHandler.java   # loops over kinds; constructor taking kinds for tests
+├── IdentifierDefinitions.java               # renamed from RequirementDefinitions; of(file, kind), cached per file and kind
+└── IdentifierGotoDeclarationHandler.java    # renamed from RequirementGotoDeclarationHandler; loops over kinds
+
+src/main/resources/META-INF/plugin.xml       # handler implementation class renamed
 
 src/test/java/com/speckit/jetbrains/
-└── IdentifierKindsTest.java                 # new: test-only task kind alongside the requirement kind
+├── IdentifierDefinitionsTest.java           # renamed from RequirementDefinitionsTest; class references only
+└── IdentifierKindsTest.java                 # new: test-only kinds alongside the requirement kind
 
 src/test/testData/identifierKinds/          # new scenario
 └── specs/
@@ -102,8 +105,8 @@ src/test/testData/identifierKinds/          # new scenario
 README.md                                    # contributing: how to add an identifier kind
 ```
 
-**Structure Decision**: single plugin module as in feature 001; existing test classes and test
-data are not modified.
+**Structure Decision**: single plugin module as in feature 001; existing test data is not modified, and existing test classes change only where they name a
+renamed class.
 
 ## Complexity Tracking
 
