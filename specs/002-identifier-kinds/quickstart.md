@@ -15,15 +15,15 @@ Expected: the diff lists only lines where `RequirementDefinitions` became `Ident
 (no assertion or test data changed); every test passes,
 including `ScaleTest`.
 
-## 2. Second kind (spec SC-002, SC-003)
+## 2. Test-only kinds (spec SC-002, SC-003)
 
 ```bash
 ./gradlew test --tests '*IdentifierKindsTest'
 ```
 
-Expected: the test-only task kind resolves to `tasks.md` of the same feature; undefined IDs, a
-feature without `tasks.md` and a folder without `spec.md` give no target; `FR-###` in the same
-documents still resolves to `spec.md`.
+Expected: the test-only task kind resolves to `tasks.md` of the same feature, and the test-only
+success criteria kind and `FR-###` each resolve to their own lines in the shared `spec.md`;
+undefined IDs, a feature without `tasks.md` and a folder without `spec.md` give no target.
 
 ## 3. Handler has no kind-specific logic (spec FR-003)
 
