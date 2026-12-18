@@ -44,14 +44,21 @@ All Technical Context items were known; the decisions below settle the design ch
 
 ## R4. Definitions cache per file and per kind
 
-- **Decision**: one `CachedValue` per file, depending on the file, holding a
-  `ConcurrentHashMap<IdentifierKind, Map<String, List<Integer>>>` filled with `computeIfAbsent`.
-  `IdentifierDefinitions.of(spec)` stays, delegating with the `FR` kind.
-- **Rationale**: any change of the file, saved or not, drops every kind's index of that file at
-  once (spec FR-006), and each kind is parsed at most once per file version. No `Key` per kind is
-  needed. `IdentifierDefinitionsTest` keeps its assertions (spec SC-001).
-- **Alternatives considered**: a `Key` created per kind and stored in the record; more moving
-  parts for the same invalidation.
+- **Decision**: one cache `Key` per kind, created on first use and kept in a static map in
+  `IdentifierDefinitions`; each key holds a `CachedValue` per file, depending on the file, whose
+  value is that kind's parsed definitions. `IdentifierDefinitions.of(spec)` stays, delegating with
+  the `FR` kind.
+- **Rationale**: any change of the file, saved or not, drops each kind's index of that file
+  (spec FR-006), and each kind is parsed at most once per file version. A cached value never
+  changes after it is built, as the platform requires: in tests it may rebuild a cached value and
+  report an error when the result differs. `IdentifierDefinitionsTest` keeps its assertions (spec
+  SC-001).
+- **Alternatives considered**:
+  - One `CachedValue` per file holding a map filled per kind with `computeIfAbsent`: the cached
+    value changes after it is built, so a rebuilt empty map differs from the stored one.
+  - Parsing every kind in one provider: the definitions cache does not know which kinds the
+    handler holds.
+  - Storing the key in the record: adds a field unrelated to describing a kind.
 
 ## R5. Matching a mention
 

@@ -11,7 +11,7 @@ name, the mention pattern and the definition pattern (spec FR-002). An internal 
 `IdentifierKinds.all()`, ships only the requirement kind (spec FR-009; other kinds come with issues #1 and #2). The Go to
 Declaration handler loops over the registered kinds with no kind-specific logic (spec FR-003);
 `FeatureLocator` returns a kind's defining file within the feature, still recognized by its
-`spec.md`; the definitions cache stays per file and becomes per kind inside it (spec FR-006).
+`spec.md`; the definitions cache is kept per file and per kind, under one cache key per kind (spec FR-006; research R4).
 Existing entry points used by tests stay as thin delegates, so the current suite runs unchanged
 (spec FR-001, SC-001). Test-only kinds, one in `tasks.md` and one sharing `spec.md`, prove the abstraction (spec
 SC-002, SC-003), and the README documents how to add a kind (spec FR-008). Decisions are in
@@ -24,7 +24,7 @@ SC-002, SC-003), and the README documents how to add a kind (spec FR-008). Decis
 **Primary Dependencies**: IntelliJ Platform 2026.1 (build 261) and the bundled Markdown plugin;
 no third-party libraries
 
-**Storage**: N/A (definitions held in a platform `CachedValue` per file)
+**Storage**: N/A (definitions held in a platform `CachedValue` per file and kind)
 
 **Testing**: JUnit platform tests extending `BasePlatformTestCase`, data under
 `src/test/testData`; `ExtensionTestUtil.maskExtensions` to install a handler with a test-only kind
