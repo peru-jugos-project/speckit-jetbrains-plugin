@@ -8,23 +8,23 @@ All Technical Context items were known; the decisions below settle the design ch
   where `definition` captures the ID in group 1. The `FR` kind is a constant instance.
 - **Rationale**: the three properties of spec FR-002 and nothing else. A record is a plain class
   any code can instantiate, so tests build a second kind without touching production code and
-  the set of kinds is not closed (spec FR-010).
+  the set of kinds is not closed (spec FR-009).
 - **Alternatives considered**:
   - `enum`: closes the set of kinds; opening it to other plugins would mean converting it and
-    every reference to it (rejected by spec FR-010).
+    every reference to it (rejected by spec FR-009).
   - An interface plus an implementation: a second type for no present need. If kinds are opened
     to other plugins, the record can become the default implementation of an interface with the
     same name, without changing callers.
 
 ## R2. Registry and how tests add a kind
 
-- **Decision**: `IdentifierKinds.all()` returns the registered kinds (only the `FR` kind ships,
-  spec FR-008). The handler's public no-argument constructor reads `IdentifierKinds.all()`; a
+- **Decision**: `IdentifierKinds.all()` returns the registered kinds (only the `FR` kind ships;
+  other kinds come with issues #1 and #2). The handler's public no-argument constructor reads `IdentifierKinds.all()`; a
   package-private constructor takes an explicit list. Tests that need a second kind replace the
   registered handler with `ExtensionTestUtil.maskExtensions(GotoDeclarationHandler.EP_NAME,
   List.of(new RequirementGotoDeclarationHandler(kinds)), getTestRootDisposable())` and keep
   navigating through `GotoDeclarationAction`, as every other test does.
-- **Rationale**: one source of kinds for the navigation step (spec FR-010); no mutable static
+- **Rationale**: one source of kinds for the navigation step (spec FR-009); no mutable static
   state or test hook in production code; tests exercise the real IDE action path.
 - **Alternatives considered**:
   - A static `register(kind, Disposable)` method: mutable global state that exists only for tests.
@@ -67,10 +67,16 @@ All Technical Context items were known; the decisions below settle the design ch
 - **Rationale**: tests reference the first three and must stay unchanged (spec SC-001); no test
   references `RequirementIds`. Renaming can follow once success criteria and task kinds land.
 
-## R7. Test-only second kind
+## R7. Test-only kinds
 
-- **Decision**: a task-like kind defined in `tasks.md`: mention `\bT\d+\b`, definition a
-  checklist item `- [ ] T001 ...` (checked or not).
-- **Rationale**: it lives in a document other than `spec.md`, which is what the abstraction must
-  prove (spec SC-002), and it mirrors the shape issue #2 will need. It is registered only in tests
-  (spec FR-008).
+- **Decision**: two kinds registered only in tests, next to the requirement kind:
+  - a task-like kind defined in `tasks.md`: mention `\bT\d+\b`, definition a checklist item
+    `- [ ] T001 ...` (checked or not);
+  - a success-criteria-like kind defined in `spec.md`: mention `\bSC-\d+\b`, definition
+    `^\s*[-*+]\s+\*\*(SC-\d+)\*\*`.
+- **Rationale**: the task-like kind lives in a document other than `spec.md`, which is what the
+  abstraction must prove (spec SC-002), and mirrors the shape issue #2 will need. The
+  success-criteria-like kind shares `spec.md` with the requirement kind, as issue #1 will, so tests
+  check that each kind finds only its own definitions in a shared file and that one cached entry
+  per file serves both (spec FR-006, edge cases). Neither ships; other kinds come with issues #1
+  and #2.

@@ -139,11 +139,9 @@ describes, where kinds are registered, and which tests a new kind is expected to
   navigation.
 - **FR-007**: Navigation cost MUST NOT grow with the number of features in the project, as
   required by feature `001-requirement-id-navigation`.
-- **FR-008**: The shipped plugin MUST register only the functional requirement kind; success
-  criteria IDs and task IDs remain out of scope and are added by their own features.
-- **FR-009**: The repository documentation MUST briefly describe how to add a kind and which
+- **FR-008**: The repository documentation MUST briefly describe how to add a kind and which
   tests a new kind requires.
-- **FR-010**: Kinds MUST be registered inside the plugin only; other plugins cannot contribute
+- **FR-009**: Kinds MUST be registered inside the plugin only; other plugins cannot contribute
   kinds in this version. To keep opening registration to other plugins a small change, the
   navigation step MUST obtain all kinds from a single registry, and a kind MUST be an open
   description that new code can provide, not a member of a closed, fixed set of values.
@@ -178,8 +176,8 @@ describes, where kinds are registered, and which tests a new kind is expected to
 - This is a refactoring of the existing navigation; no new user-facing capability ships with
   it, and it traces to the requirements of feature `001-requirement-id-navigation` it
   preserves.
-- The second kind used to validate the abstraction exists only in tests; the real success
-  criteria and task kinds are delivered by issues 1 and 2.
+- The extra kinds used to validate the abstraction exist only in tests. Success criteria and
+  task IDs are delivered by issues 1 and 2; this feature ships no new identifier kind.
 - Kinds are registered in the plugin's code by contributors; end users cannot configure kinds,
   no configuration file is introduced, and no public extension point for other plugins is
   offered yet.

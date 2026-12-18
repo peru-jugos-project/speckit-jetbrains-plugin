@@ -41,7 +41,7 @@ Expected: no output.
 Open this repository, then `specs/001-requirement-id-navigation/tasks.md`, and Ctrl+click an
 `FR-###` ID: it opens the defining line in that feature's `spec.md`, as before.
 
-## 5. Contributor documentation (spec FR-009, SC-005)
+## 5. Contributor documentation (spec FR-008, SC-005)
 
 The README's contributing section explains how to add a kind and which tests it needs, pointing
 to [contracts/identifier-kind-contract.md](contracts/identifier-kind-contract.md).
