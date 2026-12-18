@@ -58,7 +58,7 @@ only in references to renamed classes (SC-001, SC-004).
 registration alone (FR-002 to FR-006, SC-002, SC-003).
 
 **Independent Test**: `./gradlew test --tests '*IdentifierKindsTest'` passes with the test-only
-task kind registered next to the requirement kind.
+kinds registered next to the requirement kind.
 
 - [ ] T007 [P] [US2] Create scenario src/test/testData/identifierKinds/specs/: `001-a/spec.md` defining two requirements in Spec Kit format and, between them, success criteria `SC-001` and `SC-002` in the same bold list-item format, `001-a/tasks.md` with checklist tasks `T001`, `T002` (one checked `- [x]`) and `T003` defined twice, `001-a/plan.md` mentioning `FR-001`, `SC-001`, `T001`, `T002`, `T003`, the undefined `T099` and the undefined `SC-099`, with some lines mentioning `FR-001` together with `SC-001` or a task ID; `002-b/spec.md` and `002-b/tasks.md` defining `T001` on a different line than in `001-a`, `002-b/plan.md` mentioning `T001`; `003-notasks/spec.md` and `003-notasks/plan.md` mentioning `T001` and a defined `FR-001`; `004-nospec/tasks.md` defining `T001` and `004-nospec/plan.md` mentioning `T001` (research R7)
 - [ ] T008 [US2] Create src/test/java/com/speckit/jetbrains/IdentifierKindsTest.java extending `NavigationTestCase`, package-private, with test-only kinds `TASK = new IdentifierKind("tasks.md", Pattern.compile("\\bT\\d+\\b"), Pattern.compile("^\\s*[-*+]\\s+\\[[ xX]\\]\\s+(T\\d+)\\b"))` and `SUCCESS = new IdentifierKind("spec.md", Pattern.compile("\\bSC-\\d+\\b"), Pattern.compile("^\\s*[-*+]\\s+\\*\\*(SC-\\d+)\\*\\*"))`; in `setUp` load the `identifierKinds` scenario and install the handler with `ExtensionTestUtil.maskExtensions(GotoDeclarationHandler.EP_NAME, List.of(new IdentifierGotoDeclarationHandler(List.of(IdentifierKinds.REQUIREMENT, TASK, SUCCESS))), getTestRootDisposable())`; if `maskExtensions` is unavailable in the 2026.1 test framework, call the handler's `getGotoDeclarationTargets` directly instead and note it in specs/002-identifier-kinds/research.md R2 (SC-002; research R2)
@@ -67,7 +67,7 @@ task kind registered next to the requirement kind.
 - [ ] T011 [US2] In src/test/java/com/speckit/jetbrains/IdentifierKindsTest.java test that an unsaved edit of `001-a/tasks.md` moving `T001` to another line is followed by the next navigation, while `FR-001` resolution in `001-a/spec.md` is unaffected; and that an unsaved edit of `001-a/spec.md` moving `SC-001` is followed by the next `SC-001` navigation while `FR-001` lands on its correct new offset in the same edited file (FR-006)
 - [ ] T012 [US2] Run `./gradlew test` and confirm the whole suite, old and new, passes (SC-001, SC-002, SC-003)
 
-**Checkpoint**: The abstraction is proven with two kinds.
+**Checkpoint**: The abstraction is proven with several kinds, including two sharing `spec.md`.
 
 ---
 
