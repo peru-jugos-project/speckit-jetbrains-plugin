@@ -8,13 +8,13 @@
 
 Replace the hard-wired requirement ID with an identifier kind: a record holding the defining file
 name, the mention pattern and the definition pattern (spec FR-002). An internal registry,
-`IdentifierKinds.all()`, ships only the requirement kind (spec FR-008, FR-010). The Go to
+`IdentifierKinds.all()`, ships only the requirement kind (spec FR-009; other kinds come with issues #1 and #2). The Go to
 Declaration handler loops over the registered kinds with no kind-specific logic (spec FR-003);
 `FeatureLocator` returns a kind's defining file within the feature, still recognized by its
 `spec.md`; the definitions cache stays per file and becomes per kind inside it (spec FR-006).
 Existing entry points used by tests stay as thin delegates, so the current suite runs unchanged
-(spec FR-001, SC-001). A test-only task-like kind in `tasks.md` proves the abstraction (spec
-SC-002, SC-003), and the README documents how to add a kind (spec FR-009). Decisions are in
+(spec FR-001, SC-001). Test-only kinds, one in `tasks.md` and one sharing `spec.md`, prove the abstraction (spec
+SC-002, SC-003), and the README documents how to add a kind (spec FR-008). Decisions are in
 [research.md](research.md).
 
 ## Technical Context
@@ -52,7 +52,7 @@ a README section
 | II. Platform First | Only `CachedValuesManager`, PSI and test framework APIs; no dependency added | Pass |
 | III. Stock Spec Kit | Same files and formats as today; no marker or config, as feature 001 requires | Pass |
 | IV. Every IDE | `plugin.xml` dependencies unchanged; `PluginDescriptorTest` stays green | Pass |
-| V. Tested | Test-only second kind covers resolution, undefined IDs and missing defining file | Pass (planned) |
+| V. Tested | Test-only kinds cover resolution, undefined IDs and missing defining file | Pass (planned) |
 | VI. Responsive | Same read-action path; per-file cache; cost independent of feature count | Pass |
 | VII. Traceable | Refactoring traces to the preserved requirements of feature 001 and to this spec's FR/SC | Pass (enforced in `/speckit-tasks`) |
 | VIII. English Language | All artifacts in English | Pass |

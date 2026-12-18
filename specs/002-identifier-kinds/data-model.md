@@ -12,12 +12,12 @@ Nothing is persisted. These are the in-memory shapes behind navigation.
 
 Shipped instance: the requirement kind (`spec.md`, `\bFR-\d+\b`,
 `^\s*[-*+]\s+\*\*(FR-\d+)\*\*`). Tests add a task-like kind (`tasks.md`, `\bT\d+\b`,
-checklist item).
+checklist item) and a success-criteria-like kind sharing `spec.md` (`\bSC-\d+\b`, bold list item).
 
 ## IdentifierKinds (registry)
 
 The single source of kinds for the navigation step: `all()` returns the shipped kinds. Internal
-to the plugin (spec FR-010).
+to the plugin (spec FR-009).
 
 ## Feature
 
