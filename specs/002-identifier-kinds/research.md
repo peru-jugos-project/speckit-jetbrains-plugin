@@ -22,7 +22,7 @@ All Technical Context items were known; the decisions below settle the design ch
   other kinds come with issues #1 and #2). The handler's public no-argument constructor reads `IdentifierKinds.all()`; a
   package-private constructor takes an explicit list. Tests that need a second kind replace the
   registered handler with `ExtensionTestUtil.maskExtensions(GotoDeclarationHandler.EP_NAME,
-  List.of(new RequirementGotoDeclarationHandler(kinds)), getTestRootDisposable())` and keep
+  List.of(new IdentifierGotoDeclarationHandler(kinds)), getTestRootDisposable())` and keep
   navigating through `GotoDeclarationAction`, as every other test does.
 - **Rationale**: one source of kinds for the navigation step (spec FR-009); no mutable static
   state or test hook in production code; tests exercise the real IDE action path.
@@ -46,10 +46,10 @@ All Technical Context items were known; the decisions below settle the design ch
 
 - **Decision**: one `CachedValue` per file, depending on the file, holding a
   `ConcurrentHashMap<IdentifierKind, Map<String, List<Integer>>>` filled with `computeIfAbsent`.
-  `RequirementDefinitions.of(spec)` stays, delegating with the `FR` kind.
+  `IdentifierDefinitions.of(spec)` stays, delegating with the `FR` kind.
 - **Rationale**: any change of the file, saved or not, drops every kind's index of that file at
   once (spec FR-006), and each kind is parsed at most once per file version. No `Key` per kind is
-  needed. `RequirementDefinitionsTest` stays unchanged (spec SC-001).
+  needed. `IdentifierDefinitionsTest` keeps its assertions (spec SC-001).
 - **Alternatives considered**: a `Key` created per kind and stored in the record; more moving
   parts for the same invalidation.
 
@@ -62,10 +62,13 @@ All Technical Context items were known; the decisions below settle the design ch
 
 ## R6. Names of existing classes
 
-- **Decision**: keep `RequirementGotoDeclarationHandler`, `RequirementDefinitions` and
-  `FeatureLocator`; fold `RequirementIds` into `IdentifierKinds`.
-- **Rationale**: tests reference the first three and must stay unchanged (spec SC-001); no test
-  references `RequirementIds`. Renaming can follow once success criteria and task kinds land.
+- **Decision**: rename `RequirementGotoDeclarationHandler` to `IdentifierGotoDeclarationHandler`
+  and `RequirementDefinitions` to `IdentifierDefinitions` (its test to `IdentifierDefinitionsTest`);
+  keep `FeatureLocator`; fold `RequirementIds` into `IdentifierKinds`.
+- **Rationale**: both classes now serve every kind, so a requirement-specific name would mislead.
+  The rename touches existing tests only in class references, never in assertions or test data,
+  which still proves unchanged behavior (spec SC-001). `IdentifierDefinitions.of(spec)` stays as
+  the requirement-kind shortcut, so the renamed test keeps its calls.
 
 ## R7. Test-only kinds
 

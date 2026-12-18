@@ -7,11 +7,12 @@ JDK 21; run from the repository root.
 ## 1. No regression (spec SC-001, SC-004)
 
 ```bash
-git diff --stat --diff-filter=MD main -- src/test
+git diff -M -U0 --diff-filter=MDR main -- src/test | grep '^[-+][^-+]'
 ./gradlew test
 ```
 
-Expected: the diff is empty (no existing test file modified or deleted); every test passes,
+Expected: the diff lists only lines where `RequirementDefinitions` became `IdentifierDefinitions`
+(no assertion or test data changed); every test passes,
 including `ScaleTest`.
 
 ## 2. Second kind (spec SC-002, SC-003)
@@ -27,7 +28,7 @@ documents still resolves to `spec.md`.
 ## 3. Handler has no kind-specific logic (spec FR-003)
 
 ```bash
-grep -nE 'FR-|spec\.md' src/main/java/com/speckit/jetbrains/RequirementGotoDeclarationHandler.java
+grep -nE 'FR-|spec\.md' src/main/java/com/speckit/jetbrains/IdentifierGotoDeclarationHandler.java
 ```
 
 Expected: no output.
